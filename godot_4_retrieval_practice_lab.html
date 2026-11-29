@@ -221,29 +221,39 @@
     <script>
         /**
          * Retrieval Practice Curriculum Database (20 Problems Total — 4 per Lesson)
-         * Derived directly from Zenva's "Godot 4 Mini-Projects"
-         * Lesson 1: Balloon Popper (Balloon.gd) — Problems 1–4
-         * Lesson 2: Balloon UI & Manager (BalloonManager.gd) — Problems 5–8
-         * Lesson 3: 2D Physics Game (PhysicsPlayer.gd) — Problems 9–12
-         * Lesson 4: Downhill Skiing (PlayerMovement.gd) — Problems 13–16
-         * Lesson 5: Star System Loops (Loops.gd) — Problems 17–20
+         * Matches the Zenva lesson scripts per the 2026-11-28 accuracy audit
+         * Lesson 1: Balloon Popper (balloon.gd) — Problems 1–4
+         * Lesson 2: Balloon UI & Manager (balloon_manager.gd) — Problems 5–8
+         * Lesson 3: 2D Physics Game (physics_player.gd) — Problems 9–12
+         * Lesson 4: Downhill Skiing (player_movement.gd) — Problems 13–16
+         * Lesson 5: Star System Loops (loops.gd) — Problems 17–20
          */
         const PROBLEMS = [
-            // =========================================================================
-            // LESSON 1: BALLOON POPPER (4 Problems)
-            // =========================================================================
             {
-                id: 1,
-                project: "Lesson 1: Balloon Popper",
-                type: "order",
-                title: "1. Balloon Script Variables & Setup",
-                concept: "GDScript Inheritance & @export Inspector Variables",
-                fileName: "Balloon.gd",
-                prompt: "Arrange the top of Balloon.gd so the Area3D script exposes clicks_to_pop, size_increase, and score_to_give in the Inspector.",
-                hint: "In GDScript, 'extends Area3D' must be the very first line. The three @export variables can go in any order after it.",
-                rules: [[0, 1], [0, 2], [0, 3]],
-                explanation: "Spot on! Starting with 'extends Area3D' establishes the node class, and the '@export' variables appear cleanly in the Inspector.",
-                lines: [
+                "id": 1,
+                "project": "Lesson 1: Balloon Popper",
+                "type": "order",
+                "title": "1. Balloon Script Variables & Setup",
+                "concept": "GDScript Inheritance & @export Inspector Variables",
+                "fileName": "balloon.gd",
+                "prompt": "Arrange the top of balloon.gd so the Area3D script exposes clicks_to_pop, size_increase, and score_to_give in the Inspector.",
+                "hint": "In GDScript, 'extends Area3D' must be the very first line. The three @export variables can go in any order after it.",
+                "rules": [
+                    [
+                        0,
+                        1
+                    ],
+                    [
+                        0,
+                        2
+                    ],
+                    [
+                        0,
+                        3
+                    ]
+                ],
+                "explanation": "Spot on! Starting with 'extends Area3D' establishes the node class, and the '@export' variables appear cleanly in the Inspector.",
+                "lines": [
                     "extends Area3D",
                     "@export var clicks_to_pop : int = 5",
                     "@export var size_increase : float = 0.2",
@@ -251,547 +261,675 @@
                 ]
             },
             {
-                id: 2,
-                project: "Lesson 1: Balloon Popper",
-                type: "debug",
-                title: "2. Filtering Left Mouse Clicks",
-                concept: "Input Events & Compound 'and' Conditions",
-                fileName: "Balloon.gd",
-                prompt: "A student wrote _on_input_event in Balloon.gd to detect left clicks, but the balloon inflates when you release the mouse button instead of when you press it! Find and click the buggy line, then choose the fix.",
-                hint: "Look closely at the compound 'if' statement: we want to ensure the button was pressed down ('event.pressed'), not unpressed.",
-                explanation: "Great catch! Zenva checks 'if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT and event.pressed:' so the balloon only inflates on an active left-click press.",
-                buggyLineIndex: 1,
-                codeLines: [
-                    "func _on_input_event(camera, event, position, normal, shape_idx):",
-                    "    if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT and not event.pressed:",
-                    "        scale += Vector3.ONE * size_increase",
-                    "        clicks_to_pop -= 1"
+                "id": 2,
+                "project": "Lesson 1: Balloon Popper",
+                "type": "debug",
+                "title": "2. Filtering Left Mouse Clicks",
+                "concept": "Input Events & Early-Return Guard Clauses",
+                "fileName": "balloon.gd",
+                "prompt": "The balloon inflates when you release the mouse button instead of when you press it! One of the guard clauses in _on_input_event is backwards. Click the buggy line, then choose the fix.",
+                "hint": "Each guard clause returns early to ignore events we don't want. Which events should be ignored: presses or releases?",
+                "explanation": "Great catch! Each guard clause filters out one kind of event: anything that isn't a mouse button, anything that isn't the left button, and anything that isn't a press. 'if not event.pressed: return' ignores releases, so only a left-click press gets through.",
+                "buggyLineIndex": 5,
+                "codeLines": [
+                    "func _on_input_event(camera, event, event_position, normal, shape_idx):",
+                    "    if event is not InputEventMouseButton:",
+                    "        return",
+                    "    if event.button_index != MOUSE_BUTTON_LEFT:",
+                    "        return",
+                    "    if event.pressed:",
+                    "        return",
+                    "    scale += Vector3.ONE * size_increase"
                 ],
-                options: [
+                "options": [
                     {
-                        text: "    if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT and event.pressed:",
-                        correct: true,
-                        reason: "Checking 'and event.pressed' ensures the balloon only inflates when the left mouse button is actively pressed down."
+                        "text": "    if not event.pressed:",
+                        "correct": true,
+                        "reason": "Returning early when the event is NOT a press ignores mouse releases, so the balloon only inflates on the click itself."
                     },
                     {
-                        text: "    if event is InputEventMouseButton or event.button_index == MOUSE_BUTTON_LEFT:",
-                        correct: false,
-                        reason: "Using 'or' makes the condition true for any mouse movement or any mouse button."
+                        "text": "    if event.pressed == true:",
+                        "correct": false,
+                        "reason": "This is the same check as the bug: it still returns on every press and lets releases through."
                     },
                     {
-                        text: "        scale += Vector3.ZERO * size_increase",
-                        correct: false,
-                        reason: "Multiplying by Vector3.ZERO would prevent the balloon from growing at all."
+                        "text": "    if event is InputEventMouseMotion:",
+                        "correct": false,
+                        "reason": "Mouse motion is already filtered out by the first guard clause. This doesn't stop releases from inflating the balloon."
                     }
                 ]
             },
             {
-                id: 3,
-                project: "Lesson 1: Balloon Popper",
-                type: "order",
-                title: "3. Inflating & Popping Sequence",
-                concept: "Vector3 Uniform Scaling, Script Communication & queue_free()",
-                fileName: "Balloon.gd",
-                prompt: "Once a valid left click is detected in Balloon.gd, arrange the inflate, count-down, and pop steps so the balloon pops and awards points after the right number of clicks.",
-                hint: "The balloon can only check clicks_to_pop == 0 after it subtracts the click. The score line and queue_free() both belong inside the if block.",
-                rules: [[1, 2]],
-                explanation: "Exactly right! clicks_to_pop must decrement before the == 0 check, and both pop actions sit inside the if block. Calling increase_score() before queue_free() is the clearest habit, but either order works because queue_free() waits until the end of the frame to remove the balloon.",
-                lines: [
-                    "scale += Vector3.ONE * size_increase",
-                    "clicks_to_pop -= 1",
-                    "if clicks_to_pop == 0:",
-                    "    get_node(\"/root/Main\").increase_score(score_to_give)",
-                    "    queue_free()"
+                "id": 3,
+                "project": "Lesson 1: Balloon Popper",
+                "type": "order",
+                "title": "3. Manager Reference & Popping Sequence",
+                "concept": "Parent Node References ($\"..\"), Uniform Scaling & queue_free()",
+                "fileName": "balloon.gd",
+                "prompt": "Arrange these parts of balloon.gd so the balloon grabs its manager when it loads, then inflates, counts down, and pops with points after the right number of clicks. (The click guard clauses are left out to keep this short.)",
+                "hint": "Variables go above functions. Inside _on_input_event, the balloon can only check clicks_to_pop == 0 after it subtracts the click, and both pop actions belong inside the if block.",
+                "rules": [
+                    [
+                        0,
+                        1
+                    ],
+                    [
+                        0,
+                        3
+                    ],
+                    [
+                        5,
+                        6
+                    ]
+                ],
+                "explanation": "Exactly right! 'manager = $\"..\"' stores the balloon's parent (Main) when the balloon loads. On each click, clicks_to_pop decrements before the == 0 check, and both pop actions sit inside the if block. Calling increase_score() before queue_free() is the clearest habit, but either order works because queue_free() waits until the end of the frame.",
+                "lines": [
+                    "var manager",
+                    "func _ready():",
+                    "    manager = $\"..\"",
+                    "func _on_input_event(camera, event, event_position, normal, shape_idx):",
+                    "    scale += Vector3.ONE * size_increase",
+                    "    clicks_to_pop -= 1",
+                    "    if clicks_to_pop == 0:",
+                    "        manager.increase_score(score_to_give)",
+                    "        queue_free()"
                 ]
             },
             {
-                id: 4,
-                project: "Lesson 1: Balloon Popper",
-                type: "debug",
-                title: "4. Uniform 3D Scaling Bug",
-                concept: "3D Vector Math (Vector3.ONE vs Vector3.UP)",
-                fileName: "Balloon.gd",
-                prompt: "When clicking the balloon, it stretches tall like a cylinder along the Y-axis instead of growing evenly in all 3 dimensions! Click the buggy line and fix it.",
-                hint: "Check which built-in Vector3 constant multiplies 'size_increase' when updating 'scale'.",
-                explanation: "Nice job! Vector3.ONE equals (1, 1, 1), which scales X, Y, and Z uniformly, whereas Vector3.UP only scales the Y-axis (0, 1, 0).",
-                buggyLineIndex: 2,
-                codeLines: [
-                    "func _on_input_event(camera, event, position, normal, shape_idx):",
-                    "    if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT and event.pressed:",
-                    "        scale += Vector3.UP * size_increase",
-                    "        clicks_to_pop -= 1"
+                "id": 4,
+                "project": "Lesson 1: Balloon Popper",
+                "type": "debug",
+                "title": "4. Uniform 3D Scaling Bug",
+                "concept": "3D Vector Math (Vector3.ONE vs Vector3.UP)",
+                "fileName": "balloon.gd",
+                "prompt": "When clicking the balloon, it stretches tall like a cylinder along the Y-axis instead of growing evenly in all 3 dimensions! Click the buggy line and fix it.",
+                "hint": "Check which built-in Vector3 constant multiplies 'size_increase' when updating 'scale'.",
+                "explanation": "Nice job! Vector3.ONE equals (1, 1, 1), which scales X, Y, and Z uniformly, whereas Vector3.UP only scales the Y-axis (0, 1, 0).",
+                "buggyLineIndex": 2,
+                "codeLines": [
+                    "    if not event.pressed:",
+                    "        return",
+                    "    scale += Vector3.UP * size_increase",
+                    "    clicks_to_pop -= 1"
                 ],
-                options: [
+                "options": [
                     {
-                        text: "        scale += Vector3.ONE * size_increase",
-                        correct: true,
-                        reason: "Vector3.ONE is (1, 1, 1), expanding the balloon equally on X, Y, and Z."
+                        "text": "    scale += Vector3.ONE * size_increase",
+                        "correct": true,
+                        "reason": "Vector3.ONE is (1, 1, 1), expanding the balloon equally on X, Y, and Z."
                     },
                     {
-                        text: "        scale = Vector3.ONE * size_increase",
-                        correct: false,
-                        reason: "Using '=' instead of '+=' shrinks the balloon down to (0.2, 0.2, 0.2) on the first click instead of growing."
+                        "text": "    scale = Vector3.ONE * size_increase",
+                        "correct": false,
+                        "reason": "Using '=' instead of '+=' shrinks the balloon down to (0.2, 0.2, 0.2) on the first click instead of growing."
                     },
                     {
-                        text: "        position += Vector3.ONE * size_increase",
-                        correct: false,
-                        reason: "Modifying 'position' moves the balloon diagonally instead of inflating its size."
+                        "text": "    position += Vector3.ONE * size_increase",
+                        "correct": false,
+                        "reason": "Modifying 'position' moves the balloon diagonally instead of inflating its size."
                     }
                 ]
             },
-
-            // =========================================================================
-            // LESSON 2: BALLOON UI & MANAGER (4 Problems)
-            // =========================================================================
             {
-                id: 5,
-                project: "Lesson 2: Balloon UI & Manager",
-                type: "order",
-                title: "5. Initializing BalloonManager & Score Label",
-                concept: "@onready Node References ($) & _ready() Initialization",
-                fileName: "BalloonManager.gd",
-                prompt: "Arrange the setup lines of BalloonManager.gd so the script tracks score, grabs the $ScoreText Label node when ready, and sets the initial UI text.",
-                hint: "'extends' goes first. By the GDScript style guide, variables come before functions; the two variable lines can go in either order.",
-                rules: [[0, 1], [0, 2], [0, 3], [1, 3], [2, 3]],
-                explanation: "Spot on! Declaring score and @onready var score_text : Label = $ScoreText at the top ensures the Label node is ready when _ready() sets its text.",
-                lines: [
+                "id": 5,
+                "project": "Lesson 2: Balloon UI & Manager",
+                "type": "order",
+                "title": "5. Initializing BalloonManager & Score Label",
+                "concept": "Node References ($) Assigned in _ready()",
+                "fileName": "balloon_manager.gd",
+                "prompt": "Arrange the setup lines of balloon_manager.gd so the script tracks score, declares a Label variable, grabs the $ScoreText node when ready, and sets the starting text.",
+                "hint": "'extends' goes first, and variables come before functions; the two variable lines can go in either order. Inside _ready(), score_text has to point at the Label before you can set its text.",
+                "rules": [
+                    [
+                        0,
+                        1
+                    ],
+                    [
+                        0,
+                        2
+                    ],
+                    [
+                        0,
+                        3
+                    ],
+                    [
+                        1,
+                        3
+                    ],
+                    [
+                        2,
+                        3
+                    ],
+                    [
+                        4,
+                        5
+                    ]
+                ],
+                "explanation": "Spot on! 'var score_text : Label' declares the variable, and 'score_text = $ScoreText' fills it inside _ready(), when the scene's nodes are guaranteed to exist. Only then can score_text.text be set to \"Score: 0\".",
+                "lines": [
                     "extends Node3D",
                     "var score : int = 0",
-                    "@onready var score_text : Label = $ScoreText",
+                    "var score_text : Label",
                     "func _ready():",
+                    "    score_text = $ScoreText",
                     "    score_text.text = \"Score: 0\""
                 ]
             },
             {
-                id: 6,
-                project: "Lesson 2: Balloon UI & Manager",
-                type: "debug",
-                title: "6. Updating the Score UI Label",
-                concept: "String Concatenation & Type Casting with str()",
-                fileName: "BalloonManager.gd",
-                prompt: "When a balloon pops in BalloonManager.gd, Godot throws a type error when updating score_text. Click the broken line and select the proper fix.",
-                hint: "In GDScript, you cannot directly add a String ('Score: ') and an int variable (score) with '+' without converting the integer using str().",
-                explanation: "Nailed it! Wrapping 'score' inside str(score) converts the integer into a String so it can be concatenated with 'Score: '.",
-                buggyLineIndex: 2,
-                codeLines: [
+                "id": 6,
+                "project": "Lesson 2: Balloon UI & Manager",
+                "type": "debug",
+                "title": "6. Updating the Score UI Label",
+                "concept": "String Concatenation & Type Casting with str()",
+                "fileName": "balloon_manager.gd",
+                "prompt": "When a balloon pops in balloon_manager.gd, Godot throws a type error when updating score_text. Click the broken line and select the proper fix.",
+                "hint": "In GDScript, you cannot directly add a String ('Score: ') and an int variable (score) with '+' without converting the integer using str().",
+                "explanation": "Nailed it! Wrapping 'score' inside str(score) converts the integer into a String so it can be concatenated with 'Score: '.",
+                "buggyLineIndex": 2,
+                "codeLines": [
                     "func increase_score(amount : int):",
                     "    score += amount",
                     "    score_text.text = \"Score: \" + score"
                 ],
-                options: [
+                "options": [
                     {
-                        text: "    score_text.text = \"Score: \" + str(score)",
-                        correct: true,
-                        reason: "The str() function converts the integer 'score' into a string so it can be concatenated cleanly."
+                        "text": "    score_text.text = \"Score: \" + str(score)",
+                        "correct": true,
+                        "reason": "The str() function converts the integer 'score' into a string so it can be concatenated cleanly."
                     },
                     {
-                        text: "    score_text = \"Score: \" + str(score)",
-                        correct: false,
-                        reason: "This overwrites the Label node reference itself instead of setting its '.text' property."
+                        "text": "    score_text = \"Score: \" + str(score)",
+                        "correct": false,
+                        "reason": "This overwrites the Label node reference itself instead of setting its '.text' property."
                     },
                     {
-                        text: "    score_text.text = int(\"Score: \") + score",
-                        correct: false,
-                        reason: "'Score: ' cannot be converted into an integer."
+                        "text": "    score_text.text = int(\"Score: \") + score",
+                        "correct": false,
+                        "reason": "'Score: ' cannot be converted into an integer."
                     }
                 ]
             },
             {
-                id: 7,
-                project: "Lesson 2: Balloon UI & Manager",
-                type: "order",
-                title: "7. Ordering the increase_score() Function",
-                concept: "Custom Functions, Parameters & Accumulating State",
-                fileName: "BalloonManager.gd",
-                prompt: "Order the lines of increase_score(amount : int) in BalloonManager.gd so the score updates before the UI Label refreshes.",
-                hint: "If you update score_text.text before adding amount to score, the UI will always lag one pop behind!",
-                rules: [[1, 2]],
-                explanation: "Exactly right! First define the function signature, then add 'amount' to 'score' with +=, and finally update score_text.text.",
-                lines: [
+                "id": 7,
+                "project": "Lesson 2: Balloon UI & Manager",
+                "type": "order",
+                "title": "7. Ordering the increase_score() Function",
+                "concept": "Custom Functions, Parameters & Accumulating State",
+                "fileName": "balloon_manager.gd",
+                "prompt": "Order the lines of increase_score(amount : int) in balloon_manager.gd so the score updates before the UI Label refreshes.",
+                "hint": "If you update score_text.text before adding amount to score, the UI will always lag one pop behind!",
+                "rules": [
+                    [
+                        1,
+                        2
+                    ]
+                ],
+                "explanation": "Exactly right! First define the function signature, then add 'amount' to 'score' with +=, and finally update score_text.text.",
+                "lines": [
                     "func increase_score(amount : int):",
                     "    score += amount",
                     "    score_text.text = \"Score: \" + str(score)"
                 ]
             },
             {
-                id: 8,
-                project: "Lesson 2: Balloon UI & Manager",
-                type: "debug",
-                title: "8. Broken Node Path to Main Manager",
-                concept: "Scene Tree Absolute Paths (get_node)",
-                fileName: "Balloon.gd",
-                prompt: "When a balloon reaches 0 clicks_to_pop, Godot crashes with 'Node not found: Main'. Inspect Balloon.gd and fix the get_node() path.",
-                hint: "In Zenva's scene tree, Main is the root node inside '/root/'.",
-                explanation: "Bullseye! Because Main sits at the top of the active scene tree, get_node(\"/root/Main\") locates it reliably from any balloon.",
-                buggyLineIndex: 1,
-                codeLines: [
+                "id": 8,
+                "project": "Lesson 2: Balloon UI & Manager",
+                "type": "debug",
+                "title": "8. Manager Points at the Wrong Node",
+                "concept": "Relative Node Paths ($\".\" vs $\"..\")",
+                "fileName": "balloon.gd",
+                "prompt": "When a balloon reaches 0 clicks_to_pop, Godot stops with: \"Invalid call. Nonexistent function 'increase_score' in base 'Area3D (balloon.gd)'.\" The manager variable is pointing at the wrong node. Click the buggy line and fix it.",
+                "hint": "In a node path, \".\" means this node and \"..\" means this node's parent. Which node has increase_score()?",
+                "explanation": "Bullseye! $\".\" is the balloon itself, which has no increase_score() function. $\"..\" is the balloon's parent, the Main node running balloon_manager.gd, so manager.increase_score() works.",
+                "buggyLineIndex": 2,
+                "codeLines": [
+                    "var manager",
+                    "func _ready():",
+                    "    manager = $\".\"",
                     "if clicks_to_pop == 0:",
-                    "    get_node(\"Main\").increase_score(score_to_give)",
+                    "    manager.increase_score(score_to_give)",
                     "    queue_free()"
                 ],
-                options: [
+                "options": [
                     {
-                        text: "    get_node(\"/root/Main\").increase_score(score_to_give)",
-                        correct: true,
-                        reason: "Using '/root/Main' provides the full path from the SceneTree root down to the Main node."
+                        "text": "    manager = $\"..\"",
+                        "correct": true,
+                        "reason": "\"..\" is the balloon's parent, the Main node that has balloon_manager.gd and its increase_score() function."
                     },
                     {
-                        text: "    get_node(\"/root/Balloon\").increase_score(score_to_give)",
-                        correct: false,
-                        reason: "The increase_score() function is defined on BalloonManager.gd attached to Main, not on Balloon."
+                        "text": "    manager = $\"Main\"",
+                        "correct": false,
+                        "reason": "This looks for a child of the balloon named Main. There isn't one, so manager would be null."
                     },
                     {
-                        text: "    get_node(\"/root/Main\").score_to_give",
-                        correct: false,
-                        reason: "We need to call the method .increase_score(score_to_give), not access a property."
+                        "text": "    manager = get_node(\".\")",
+                        "correct": false,
+                        "reason": "get_node(\".\") is the same as $\".\": it still points at the balloon itself."
                     }
                 ]
             },
-
-            // =========================================================================
-            // LESSON 3: 2D PHYSICS GAME (4 Problems)
-            // =========================================================================
             {
-                id: 9,
-                project: "Lesson 3: 2D Physics Game",
-                type: "order",
-                title: "9. Launching the 2D Physics Player",
-                concept: "Mouse Coordinates, Vector2.direction_to() & RigidBody2D Impulses",
-                fileName: "PhysicsPlayer.gd",
-                prompt: "Order the lines inside _process(delta) from Zenva's PhysicsPlayer.gd so the RigidBody2D player calculates the direction toward the cursor and launches on a left click.",
-                hint: "First declare _process(delta), check Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT), calculate dir, and finally call apply_impulse().",
-                rules: [[2, 3]],
-                explanation: "Awesome! Checking Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT), calculating global_position.direction_to(get_global_mouse_position()), and then calling apply_impulse(dir * hit_force) launches the player toward the cursor.",
-                lines: [
+                "id": 9,
+                "project": "Lesson 3: 2D Physics Game",
+                "type": "order",
+                "title": "9. Launching the 2D Physics Player",
+                "concept": "Mouse Coordinates, Vector2.direction_to() & RigidBody2D Impulses",
+                "fileName": "physics_player.gd",
+                "prompt": "Order the lines inside _process(delta) in physics_player.gd so the RigidBody2D player finds the mouse, calculates the direction toward it, and launches on a left click.",
+                "hint": "Each line uses the one before it: mouse_pos is needed to calculate dir, and dir is needed for apply_impulse().",
+                "rules": [
+                    [
+                        2,
+                        3
+                    ],
+                    [
+                        3,
+                        4
+                    ]
+                ],
+                "explanation": "Awesome! The click check comes first, then mouse_pos stores the cursor position, dir = global_position.direction_to(mouse_pos) points from the player toward it, and apply_impulse(dir * hit_force) launches the player.",
+                "lines": [
                     "func _process(delta):",
                     "    if Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT):",
-                    "        var dir = global_position.direction_to(get_global_mouse_position())",
+                    "        var mouse_pos = get_global_mouse_position()",
+                    "        var dir = global_position.direction_to(mouse_pos)",
                     "        apply_impulse(dir * hit_force)"
                 ]
             },
             {
-                id: 10,
-                project: "Lesson 3: 2D Physics Game",
-                type: "debug",
-                title: "10. Reversed Launch Direction Bug",
-                concept: "Vector Direction Math (Origin vs. Target)",
-                fileName: "PhysicsPlayer.gd",
-                prompt: "When the player clicks on a crate, the character launches AWAY from the mouse cursor instead of toward it! Inspect PhysicsPlayer.gd and fix the faulty line.",
-                hint: "a.direction_to(b) returns a vector pointing from 'a' toward 'b'. Which position should be 'a'?",
-                explanation: "Correct! Calling get_global_mouse_position().direction_to(global_position) points from the mouse back to the player. Swapping them points from the player toward the mouse!",
-                buggyLineIndex: 4,
-                codeLines: [
+                "id": 10,
+                "project": "Lesson 3: 2D Physics Game",
+                "type": "debug",
+                "title": "10. Reversed Launch Direction Bug",
+                "concept": "Vector Direction Math (Origin vs. Target)",
+                "fileName": "physics_player.gd",
+                "prompt": "When the player clicks, the character launches AWAY from the mouse cursor instead of toward it! Inspect physics_player.gd and fix the faulty line.",
+                "hint": "a.direction_to(b) returns a vector pointing from 'a' toward 'b'. Which position should be 'a'?",
+                "explanation": "Correct! mouse_pos.direction_to(global_position) points from the mouse back to the player. Calling it on the player's global_position toward mouse_pos points at the cursor.",
+                "buggyLineIndex": 5,
+                "codeLines": [
                     "extends RigidBody2D",
                     "var hit_force : float = 50.0",
                     "func _process(delta):",
                     "    if Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT):",
-                    "        var dir = get_global_mouse_position().direction_to(global_position)",
+                    "        var mouse_pos = get_global_mouse_position()",
+                    "        var dir = mouse_pos.direction_to(global_position)",
                     "        apply_impulse(dir * hit_force)"
                 ],
-                options: [
+                "options": [
                     {
-                        text: "        var dir = global_position.direction_to(get_global_mouse_position())",
-                        correct: true,
-                        reason: "Calling direction_to() on the player's global_position toward get_global_mouse_position() produces the exact vector pointing at the cursor."
+                        "text": "        var dir = global_position.direction_to(mouse_pos)",
+                        "correct": true,
+                        "reason": "Calling direction_to() on the player's global_position toward mouse_pos produces a vector pointing at the cursor."
                     },
                     {
-                        text: "        apply_impulse(dir / hit_force)",
-                        correct: false,
-                        reason: "Dividing by hit_force only shrinks the force; it doesn't reverse the backwards direction vector."
+                        "text": "        apply_impulse(dir / hit_force)",
+                        "correct": false,
+                        "reason": "Dividing by hit_force only shrinks the force; it doesn't reverse the backwards direction vector."
                     },
                     {
-                        text: "        var dir = global_position + get_global_mouse_position()",
-                        correct: false,
-                        reason: "Adding two global coordinates creates a large position vector rather than a normalized direction."
+                        "text": "        var dir = global_position + mouse_pos",
+                        "correct": false,
+                        "reason": "Adding two positions creates a large position vector, not a direction."
                     }
                 ]
             },
             {
-                id: 11,
-                project: "Lesson 3: 2D Physics Game",
-                type: "order",
-                title: "11. Complete PhysicsPlayer.gd Structure",
-                concept: "RigidBody2D Inheritance & Force Variable Setup",
-                fileName: "PhysicsPlayer.gd",
-                prompt: "Reconstruct the entire PhysicsPlayer.gd script from top to bottom.",
-                hint: "Start with 'extends RigidBody2D', then declare 'var hit_force : float = 50.0' above _process(delta) (variables before functions, per the GDScript style guide).",
-                rules: [[0, 1], [0, 2], [1, 2], [4, 5]],
-                explanation: "Clean work! Extending RigidBody2D gives the script access to apply_impulse(), and hit_force scales the unit direction vector.",
-                lines: [
+                "id": 11,
+                "project": "Lesson 3: 2D Physics Game",
+                "type": "order",
+                "title": "11. Complete physics_player.gd Structure",
+                "concept": "RigidBody2D Inheritance & Force Variable Setup",
+                "fileName": "physics_player.gd",
+                "prompt": "Reconstruct the entire physics_player.gd script from top to bottom.",
+                "hint": "Start with 'extends RigidBody2D', then declare 'var hit_force : float = 50.0' above _process(delta) (variables before functions). Inside the if, each line uses the one before it.",
+                "rules": [
+                    [
+                        0,
+                        1
+                    ],
+                    [
+                        0,
+                        2
+                    ],
+                    [
+                        1,
+                        2
+                    ],
+                    [
+                        4,
+                        5
+                    ],
+                    [
+                        5,
+                        6
+                    ]
+                ],
+                "explanation": "Clean work! Extending RigidBody2D gives the script access to apply_impulse(), and hit_force scales the unit direction vector.",
+                "lines": [
                     "extends RigidBody2D",
                     "var hit_force : float = 50.0",
                     "func _process(delta):",
                     "    if Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT):",
-                    "        var dir = global_position.direction_to(get_global_mouse_position())",
+                    "        var mouse_pos = get_global_mouse_position()",
+                    "        var dir = global_position.direction_to(mouse_pos)",
                     "        apply_impulse(dir * hit_force)"
                 ]
             },
             {
-                id: 12,
-                project: "Lesson 3: 2D Physics Game",
-                type: "debug",
-                title: "12. Unscaled Impulse Force Bug",
-                concept: "Multiplying Direction Vectors by Magnitude (hit_force)",
-                fileName: "PhysicsPlayer.gd",
-                prompt: "The player barely nudges by 1 pixel when clicking because hit_force is never applied to the impulse! Find the buggy line and fix it.",
-                hint: "direction_to() returns a normalized vector of length 1. How do we scale it by hit_force?",
-                explanation: "Spot on! Multiplying 'dir * hit_force' scales the unit vector by 50.0 so the RigidBody2D launches across the arena.",
-                buggyLineIndex: 5,
-                codeLines: [
+                "id": 12,
+                "project": "Lesson 3: 2D Physics Game",
+                "type": "debug",
+                "title": "12. Unscaled Impulse Force Bug",
+                "concept": "Multiplying Direction Vectors by Magnitude (hit_force)",
+                "fileName": "physics_player.gd",
+                "prompt": "The player barely moves when clicking because hit_force is never applied to the impulse! Find the buggy line and fix it.",
+                "hint": "direction_to() returns a normalized vector of length 1. How do we scale it by hit_force?",
+                "explanation": "Spot on! Multiplying 'dir * hit_force' scales the unit vector by 50.0 so the RigidBody2D launches across the arena.",
+                "buggyLineIndex": 6,
+                "codeLines": [
                     "extends RigidBody2D",
                     "var hit_force : float = 50.0",
                     "func _process(delta):",
                     "    if Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT):",
-                    "        var dir = global_position.direction_to(get_global_mouse_position())",
+                    "        var mouse_pos = get_global_mouse_position()",
+                    "        var dir = global_position.direction_to(mouse_pos)",
                     "        apply_impulse(dir)"
                 ],
-                options: [
+                "options": [
                     {
-                        text: "        apply_impulse(dir * hit_force)",
-                        correct: true,
-                        reason: "Multiplying the normalized direction vector 'dir' by 'hit_force' applies the full 50.0 impulse."
+                        "text": "        apply_impulse(dir * hit_force)",
+                        "correct": true,
+                        "reason": "Multiplying the normalized direction vector 'dir' by 'hit_force' applies the full 50.0 impulse."
                     },
                     {
-                        text: "        apply_impulse(hit_force)",
-                        correct: false,
-                        reason: "apply_impulse() requires a Vector2, not a single float."
+                        "text": "        apply_impulse(hit_force)",
+                        "correct": false,
+                        "reason": "apply_impulse() requires a Vector2, not a single float."
                     },
                     {
-                        text: "        dir = hit_force",
-                        correct: false,
-                        reason: "You cannot assign a float directly to a Vector2 direction variable."
+                        "text": "        dir = hit_force",
+                        "correct": false,
+                        "reason": "You cannot assign a float directly to a Vector2 direction variable."
                     }
                 ]
             },
-
-            // =========================================================================
-            // LESSON 4: DOWNHILL SKIING (4 Problems)
-            // =========================================================================
             {
-                id: 13,
-                project: "Lesson 4: Downhill Skiing",
-                type: "debug",
-                title: "13. Steering Left & Right on the Slope",
-                concept: "3D Physics Process & linear_velocity.x",
-                fileName: "PlayerMovement.gd",
-                prompt: "While testing the 3D skiing game in PlayerMovement.gd, pressing the Right Arrow key pushes the skier to the LEFT! Find the bug and fix it.",
-                hint: "Check the sign in front of move_speed when Input.is_key_pressed(KEY_RIGHT) is true.",
-                explanation: "Spot on! Zenva sets linear_velocity.x = -move_speed for KEY_LEFT and linear_velocity.x = move_speed (positive) for KEY_RIGHT.",
-                buggyLineIndex: 6,
-                codeLines: [
+                "id": 13,
+                "project": "Lesson 4: Downhill Skiing",
+                "type": "debug",
+                "title": "13. Steering Left & Right on the Slope",
+                "concept": "apply_force() with Vector3 Direction Constants",
+                "fileName": "player_movement.gd",
+                "prompt": "While testing the skiing game, pressing the Right Arrow key pushes the skier to the LEFT! Inspect _physics_process(delta) in player_movement.gd, click the buggy line, and fix it.",
+                "hint": "Look at which Vector3 direction constant each branch passes to apply_force().",
+                "explanation": "Spot on! The left branch pushes with Vector3.LEFT and the right branch must push with Vector3.RIGHT. apply_force() lets the physics engine move the RigidBody3D instead of overriding its velocity.",
+                "buggyLineIndex": 6,
+                "codeLines": [
                     "extends RigidBody3D",
                     "@export var move_speed : float = 2.0",
                     "func _physics_process(delta):",
-                    "    if Input.is_key_pressed(KEY_LEFT):",
-                    "        linear_velocity.x = -move_speed",
-                    "    if Input.is_key_pressed(KEY_RIGHT):",
-                    "        linear_velocity.x = -move_speed"
+                    "    if Input.is_physical_key_pressed(KEY_LEFT):",
+                    "        apply_force(Vector3.LEFT * move_speed)",
+                    "    elif Input.is_physical_key_pressed(KEY_RIGHT):",
+                    "        apply_force(Vector3.LEFT * move_speed)"
                 ],
-                options: [
+                "options": [
                     {
-                        text: "        linear_velocity.x = move_speed",
-                        correct: true,
-                        reason: "Setting linear_velocity.x to positive move_speed steers the RigidBody3D skier to the right."
+                        "text": "        apply_force(Vector3.RIGHT * move_speed)",
+                        "correct": true,
+                        "reason": "Vector3.RIGHT is (1, 0, 0), so the right arrow now pushes the skier right."
                     },
                     {
-                        text: "        linear_velocity.y = move_speed",
-                        correct: false,
-                        reason: "Modifying linear_velocity.y pushes the skier upward instead of steering right along the X-axis."
+                        "text": "        apply_force(Vector3.UP * move_speed)",
+                        "correct": false,
+                        "reason": "Vector3.UP pushes the skier into the air instead of steering right."
                     },
                     {
-                        text: "    if Input.is_key_pressed(KEY_LEFT):",
-                        correct: false,
-                        reason: "Checking KEY_LEFT twice would leave the right arrow key unresponsive."
+                        "text": "        linear_velocity.x = move_speed",
+                        "correct": false,
+                        "reason": "On a RigidBody3D the physics engine controls velocity. The lesson steers by pushing with apply_force(), not by overwriting velocity."
                     }
                 ]
             },
             {
-                id: 14,
-                project: "Lesson 4: Downhill Skiing",
-                type: "order",
-                title: "14. Tree Collision & Scene Reload",
-                concept: "Node Groups (is_in_group) & Deferred Scene Reload",
-                fileName: "PlayerMovement.gd",
-                prompt: "Arrange the collision signal handler from Zenva's PlayerMovement.gd so the game checks if the collided body is in the 'Tree' group and reloads the scene.",
-                hint: "First declare _on_body_entered(body), check body.is_in_group(\"Tree\"), and then reload the current scene via get_tree(). Use .call_deferred() so Godot finishes the physics frame first.",
-                rules: [],
-                explanation: "Well done! Checking body.is_in_group(\"Tree\") ignores collisions with the ski slope Ground. Chaining .call_deferred() onto reload_current_scene waits until the physics frame finishes, which prevents the 'Removing a CollisionObject node' error.",
-                lines: [
+                "id": 14,
+                "project": "Lesson 4: Downhill Skiing",
+                "type": "order",
+                "title": "14. Tree Collision & Scene Reload",
+                "concept": "Node Groups (is_in_group) & Deferred Scene Reload",
+                "fileName": "player_movement.gd",
+                "prompt": "Arrange the collision signal handler in player_movement.gd so the game checks if the collided body is in the 'Tree' group and reloads the scene.",
+                "hint": "First declare _on_body_entered(body), check body.is_in_group(\"Tree\"), and then reload the current scene via get_tree(). Use .call_deferred() so Godot finishes the physics frame first.",
+                "rules": [],
+                "explanation": "Well done! Checking body.is_in_group(\"Tree\") ignores collisions with the ski slope Ground. Chaining .call_deferred() onto reload_current_scene waits until the physics frame finishes, which prevents the 'Removing a CollisionObject node' error.",
+                "lines": [
                     "func _on_body_entered(body):",
                     "    if body.is_in_group(\"Tree\"):",
                     "        get_tree().reload_current_scene.call_deferred()"
                 ]
             },
             {
-                id: 15,
-                project: "Lesson 4: Downhill Skiing",
-                type: "order",
-                title: "15. Skier Physics Movement Loop",
-                concept: "Fixed Timestep _physics_process(delta) & Key Polling",
-                fileName: "PlayerMovement.gd",
-                prompt: "Order the declarations and _physics_process(delta) steering blocks in PlayerMovement.gd.",
-                hint: "Start with 'extends RigidBody3D', then '@export var move_speed : float = 2.0', followed by _physics_process(delta). The LEFT and RIGHT checks can go in either order, but each velocity line must stay inside its own if.",
-                rules: [[0, 1], [0, 2], [1, 2]],
-                explanation: "Great job! Using _physics_process(delta) ensures smooth, frame-rate-independent velocity updates for RigidBody3D.",
-                lines: [
+                "id": 15,
+                "project": "Lesson 4: Downhill Skiing",
+                "type": "order",
+                "title": "15. Skier Physics Movement Loop",
+                "concept": "Fixed Timestep _physics_process(delta) & if / elif Key Polling",
+                "fileName": "player_movement.gd",
+                "prompt": "Order the declarations and the _physics_process(delta) steering code in player_movement.gd.",
+                "hint": "Start with 'extends RigidBody3D', then '@export var move_speed : float = 2.0', followed by _physics_process(delta). An elif can only come after an if, and each apply_force() line must stay under its own key check.",
+                "rules": [
+                    [
+                        0,
+                        1
+                    ],
+                    [
+                        0,
+                        2
+                    ],
+                    [
+                        1,
+                        2
+                    ],
+                    [
+                        3,
+                        5
+                    ]
+                ],
+                "explanation": "Great job! _physics_process(delta) runs at a fixed rate, which keeps physics forces smooth. The if / elif pair checks the left key first and only checks the right key when left isn't pressed.",
+                "lines": [
                     "extends RigidBody3D",
                     "@export var move_speed : float = 2.0",
                     "func _physics_process(delta):",
-                    "    if Input.is_key_pressed(KEY_LEFT):",
-                    "        linear_velocity.x = -move_speed",
-                    "    if Input.is_key_pressed(KEY_RIGHT):",
-                    "        linear_velocity.x = move_speed"
+                    "    if Input.is_physical_key_pressed(KEY_LEFT):",
+                    "        apply_force(Vector3.LEFT * move_speed)",
+                    "    elif Input.is_physical_key_pressed(KEY_RIGHT):",
+                    "        apply_force(Vector3.RIGHT * move_speed)"
                 ]
             },
             {
-                id: 16,
-                project: "Lesson 4: Downhill Skiing",
-                type: "debug",
-                title: "16. Reloading Scene on Ground Contact",
-                concept: "Filtering Colliders with Node Groups",
-                fileName: "PlayerMovement.gd",
-                prompt: "The instant the skier touches the snow slope (Ground), the game reloads endlessly! Inspect _on_body_entered(body) and fix the missing group check.",
-                hint: "Both Ground and Tree are StaticBody3D colliders. How does Zenva tell them apart?",
-                explanation: "Nailed it! Wrapping the scene reload inside 'if body.is_in_group(\"Tree\"):' ensures only trees reset the level.",
-                buggyLineIndex: 1,
-                codeLines: [
+                "id": 16,
+                "project": "Lesson 4: Downhill Skiing",
+                "type": "debug",
+                "title": "16. Reloading Scene on Ground Contact",
+                "concept": "Filtering Colliders with Node Groups",
+                "fileName": "player_movement.gd",
+                "prompt": "The instant the skier touches the snow slope (Ground), the game reloads endlessly! Inspect _on_body_entered(body) and fix the group check.",
+                "hint": "Both Ground and Tree are StaticBody3D colliders. How does the lesson tell them apart?",
+                "explanation": "Nailed it! Wrapping the scene reload inside 'if body.is_in_group(\"Tree\"):' ensures only trees reset the level.",
+                "buggyLineIndex": 1,
+                "codeLines": [
                     "func _on_body_entered(body):",
                     "    if body.is_in_group(\"Ground\"):",
                     "        get_tree().reload_current_scene.call_deferred()"
                 ],
-                options: [
+                "options": [
                     {
-                        text: "    if body.is_in_group(\"Tree\"):",
-                        correct: true,
-                        reason: "Checking for the 'Tree' group ignores the Ground slope and only restarts when hitting a tree obstacle."
+                        "text": "    if body.is_in_group(\"Tree\"):",
+                        "correct": true,
+                        "reason": "Checking for the 'Tree' group ignores the Ground slope and only restarts when hitting a tree obstacle."
                     },
                     {
-                        text: "    if body.is_in_group(\"Player\"):",
-                        correct: false,
-                        reason: "The player does not collide with itself; obstacles are assigned to the 'Tree' group."
+                        "text": "    if body.is_in_group(\"Player\"):",
+                        "correct": false,
+                        "reason": "The player does not collide with itself; obstacles are assigned to the 'Tree' group."
                     },
                     {
-                        text: "    get_tree().quit()",
-                        correct: false,
-                        reason: "quit() closes the entire game window instead of restarting the slope."
+                        "text": "    get_tree().quit()",
+                        "correct": false,
+                        "reason": "quit() closes the entire game window instead of restarting the slope."
                     }
                 ]
             },
-
-            // =========================================================================
-            // LESSON 5: STAR SYSTEM LOOPS (4 Problems)
-            // =========================================================================
             {
-                id: 17,
-                project: "Lesson 5: Star System Loops",
-                type: "order",
-                title: "17. Preloading Star.tscn & Setup",
-                concept: "@export Iteration Count & preload() PackedScene",
-                fileName: "Loops.gd",
-                prompt: "Arrange the top of Loops.gd to extend Node2D, expose spawn_count, and preload Star.tscn.",
-                hint: "'extends Node2D' comes first. The spawn_count and star_scene lines can go in either order after it.",
-                rules: [[0, 1], [0, 2]],
-                explanation: "Spot on! Preloading Star.tscn into star_scene prepares the template so the loop can instantiate 200 copies instantly.",
-                lines: [
+                "id": 17,
+                "project": "Lesson 5: Star System Loops",
+                "type": "order",
+                "title": "17. Preloading star.tscn & Setup",
+                "concept": "@export Iteration Count & preload() PackedScene",
+                "fileName": "loops.gd",
+                "prompt": "Arrange the top of loops.gd to extend Node2D, expose spawn_count, and preload star.tscn.",
+                "hint": "'extends Node2D' comes first. The spawn_count and star_scene lines can go in either order after it.",
+                "rules": [
+                    [
+                        0,
+                        1
+                    ],
+                    [
+                        0,
+                        2
+                    ]
+                ],
+                "explanation": "Spot on! Preloading star.tscn into star_scene prepares the template so the loop can instantiate 200 copies instantly.",
+                "lines": [
                     "extends Node2D",
                     "@export var spawn_count : int = 200",
-                    "var star_scene = preload(\"res://Loops/Star.tscn\")"
+                    "var star_scene : PackedScene = preload(\"res://Loops/star.tscn\")"
                 ]
             },
             {
-                id: 18,
-                project: "Lesson 5: Star System Loops",
-                type: "debug",
-                title: "18. Invisible Stars in the Night Sky",
-                concept: "Instancing Workflow (Preload -> Instantiate -> add_child)",
-                fileName: "Loops.gd",
-                prompt: "The loop in Loops.gd runs 200 times without errors, yet zero stars appear on screen! Inspect the script, click the line causing the issue, and choose the fix.",
-                hint: "Look at the 3-step scene instancing process in Zenva: 1) preload(\"res://Loops/Star.tscn\"), 2) star_scene.instantiate(), 3) attach it to the scene tree.",
-                explanation: "Bullseye! Calling star_scene.instantiate() creates the node in memory, but it will never appear in the game until you call add_child(star) to attach it to the scene tree.",
-                buggyLineIndex: 5,
-                codeLines: [
+                "id": 18,
+                "project": "Lesson 5: Star System Loops",
+                "type": "debug",
+                "title": "18. Invisible Stars in the Night Sky",
+                "concept": "Instancing Workflow (Preload -> Instantiate -> add_child)",
+                "fileName": "loops.gd",
+                "prompt": "The loop in loops.gd runs 200 times without errors, yet zero stars appear on screen! Inspect the script, click the line causing the issue, and choose the fix.",
+                "hint": "Instancing a scene takes three steps: 1) preload(\"res://Loops/star.tscn\"), 2) star_scene.instantiate(), 3) attach it to the scene tree.",
+                "explanation": "Bullseye! Calling star_scene.instantiate() creates the node in memory, but it will never appear in the game until you call add_child(star) to attach it to the scene tree.",
+                "buggyLineIndex": 5,
+                "codeLines": [
                     "extends Node2D",
                     "@export var spawn_count : int = 200",
-                    "var star_scene = preload(\"res://Loops/Star.tscn\")",
+                    "var star_scene : PackedScene = preload(\"res://Loops/star.tscn\")",
                     "func _ready():",
                     "    for i in spawn_count:",
                     "        var star = star_scene.instantiate()",
-                    "        star.position.x = randi_range(-280, 280)",
-                    "        star.position.y = randi_range(-150, 150)"
+                    "        star.position.x = randf_range(-280, 280)",
+                    "        star.position.y = randf_range(-150, 150)"
                 ],
-                options: [
+                "options": [
                     {
-                        text: "Add 'add_child(star)' right after 'var star = star_scene.instantiate()'",
-                        correct: true,
-                        reason: "Instantiated scenes exist only in memory until add_child(star) attaches them into the active scene tree."
+                        "text": "Add 'add_child(star)' right after 'var star = star_scene.instantiate()'",
+                        "correct": true,
+                        "reason": "Instantiated scenes exist only in memory until add_child(star) attaches them to the active scene tree."
                     },
                     {
-                        text: "Change 'preload' to 'load' on line 3",
-                        correct: false,
-                        reason: "Both preload() and load() return a PackedScene; neither automatically adds instances to the tree."
+                        "text": "Change 'preload' to 'load' on line 3",
+                        "correct": false,
+                        "reason": "Both preload() and load() return a PackedScene; neither automatically adds instances to the tree."
                     },
                     {
-                        text: "Change 'randi_range' to 'randf_range' on lines 7 and 8",
-                        correct: false,
-                        reason: "Using floats instead of integers for position won't make unattached nodes appear in the scene tree."
+                        "text": "Change 'randf_range' to 'randi_range' on lines 7 and 8",
+                        "correct": false,
+                        "reason": "Whole-number positions won't make unattached nodes appear in the scene tree."
                     }
                 ]
             },
             {
-                id: 19,
-                project: "Lesson 5: Star System Loops",
-                type: "order",
-                title: "19. Spawning & Randomizing Stars in a Loop",
-                concept: "For Loops, Scene Instantiation, randi_range() & randf_range()",
-                fileName: "Loops.gd",
-                prompt: "Order the loop body inside _ready() from Zenva's Loops.gd to instantiate a star, add it as a child, set its random integer position, and randomize its float star_size.",
-                hint: "A star has to exist (instantiate) before you can add it or change its position or scale, and star_size has to exist before the scale lines use it.",
-                rules: [[1, 2], [1, 3], [1, 4], [1, 6], [1, 7], [5, 6], [5, 7]],
-                explanation: "Fantastic! Each iteration instantiates star_scene before using star, and creates star_size before the scale lines read it. Setting the position before or after add_child(star) both work.",
-                lines: [
+                "id": 19,
+                "project": "Lesson 5: Star System Loops",
+                "type": "order",
+                "title": "19. Spawning & Randomizing Stars in a Loop",
+                "concept": "For Loops, Scene Instantiation & randf_range()",
+                "fileName": "loops.gd",
+                "prompt": "Order the loop inside _ready() in loops.gd to instantiate a star, add it as a child, give it a random position, and give it a random scale.",
+                "hint": "A star has to exist (instantiate) before you can add it or change its position or scale, and star_scale has to exist before the scale lines use it.",
+                "rules": [
+                    [
+                        1,
+                        2
+                    ],
+                    [
+                        1,
+                        3
+                    ],
+                    [
+                        1,
+                        4
+                    ],
+                    [
+                        1,
+                        6
+                    ],
+                    [
+                        1,
+                        7
+                    ],
+                    [
+                        5,
+                        6
+                    ],
+                    [
+                        5,
+                        7
+                    ]
+                ],
+                "explanation": "Fantastic! Each iteration instantiates star_scene before using star, and creates star_scale before the scale lines read it. Setting the position before or after add_child(star) both work.",
+                "lines": [
                     "for i in spawn_count:",
                     "    var star = star_scene.instantiate()",
                     "    add_child(star)",
-                    "    star.position.x = randi_range(-280, 280)",
-                    "    star.position.y = randi_range(-150, 150)",
-                    "    var star_size = randf_range(0.5, 1.0)",
-                    "    star.scale.x = star_size",
-                    "    star.scale.y = star_size"
+                    "    star.position.x = randf_range(-280, 280)",
+                    "    star.position.y = randf_range(-150, 150)",
+                    "    var star_scale = randf_range(0.5, 1.0)",
+                    "    star.scale.x = star_scale",
+                    "    star.scale.y = star_scale"
                 ]
             },
             {
-                id: 20,
-                project: "Lesson 5: Star System Loops",
-                type: "debug",
-                title: "20. Integer Truncation on Star Scale",
-                concept: "randf_range() (Floats) vs randi_range() (Integers)",
-                fileName: "Loops.gd",
-                prompt: "All the stars in the sky either vanish completely (scale 0) or stay full size (scale 1) with no smooth sizes in between! Inspect the scaling code and fix the bug.",
-                hint: "In Zenva's lesson, why does Daniel Buckley specifically switch from randi_range() to randf_range() for star_size?",
-                explanation: "Awesome! randi_range(0.5, 1.0) truncates decimals to integers (0 or 1), whereas randf_range(0.5, 1.0) generates smooth decimal floats between 0.5 and 1.0.",
-                buggyLineIndex: 2,
-                codeLines: [
-                    "    star.position.x = randi_range(-280, 280)",
-                    "    star.position.y = randi_range(-150, 150)",
-                    "    var star_size = randi_range(0.5, 1.0)",
-                    "    star.scale.x = star_size",
-                    "    star.scale.y = star_size"
+                "id": 20,
+                "project": "Lesson 5: Star System Loops",
+                "type": "debug",
+                "title": "20. Integer Truncation on Star Scale",
+                "concept": "randf_range() (Floats) vs randi_range() (Integers)",
+                "fileName": "loops.gd",
+                "prompt": "All the stars in the sky either vanish completely (scale 0) or stay full size (scale 1) with no sizes in between! Inspect the scaling code and fix the bug.",
+                "hint": "One random function returns whole numbers and the other returns decimals. Which kind does a scale between 0.5 and 1.0 need?",
+                "explanation": "Awesome! randi_range(0.5, 1.0) only returns whole numbers (0 or 1), whereas randf_range(0.5, 1.0) returns decimals between 0.5 and 1.0.",
+                "buggyLineIndex": 2,
+                "codeLines": [
+                    "    star.position.x = randf_range(-280, 280)",
+                    "    star.position.y = randf_range(-150, 150)",
+                    "    var star_scale = randi_range(0.5, 1.0)",
+                    "    star.scale.x = star_scale",
+                    "    star.scale.y = star_scale"
                 ],
-                options: [
+                "options": [
                     {
-                        text: "    var star_size = randf_range(0.5, 1.0)",
-                        correct: true,
-                        reason: "randf_range() returns floating-point numbers (like 0.64 or 0.88), giving stars natural size variation."
+                        "text": "    var star_scale = randf_range(0.5, 1.0)",
+                        "correct": true,
+                        "reason": "randf_range() returns decimal numbers (like 0.64 or 0.88), giving stars natural size variation."
                     },
                     {
-                        text: "    var star_size = randi_range(5, 10)",
-                        correct: false,
-                        reason: "Scaling stars 5x to 10x larger would make huge overlapping sprites."
+                        "text": "    var star_scale = randi_range(5, 10)",
+                        "correct": false,
+                        "reason": "Scaling stars 5x to 10x larger would make huge overlapping sprites."
                     },
                     {
-                        text: "    star.scale.x = star.position.x",
-                        correct: false,
-                        reason: "Setting scale to position coordinates (-280 to 280) would stretch the stars wildly across the screen."
+                        "text": "    star.scale.x = star.position.x",
+                        "correct": false,
+                        "reason": "Setting scale to position coordinates (-280 to 280) would stretch the stars wildly across the screen."
                     }
                 ]
             }
